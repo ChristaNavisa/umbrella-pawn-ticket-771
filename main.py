@@ -15,10 +15,19 @@ LINE = (
 )
 
 
+def validate(line: str) -> str:
+    """Gate mirror: one English line, 1..280 chars, no links or lists."""
+    cleaned = " ".join(line.split())
+    if not 1 <= len(cleaned) <= 280:
+        raise ValueError("entry line must be 1..280 characters")
+    if "http" in cleaned or cleaned.startswith(("-", "*", "#")):
+        raise ValueError("entry line must not be a link or a list")
+    return cleaned
+
+
 def main() -> None:
-    text = LINE + "\n"
-    assert 1 <= len(LINE) <= 280
-    assert "\n" not in LINE
+    line = validate(LINE)
+    text = line + "\n"
     for target in ("/output/entry.txt", os.path.join("output", "entry.txt")):
         try:
             os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
